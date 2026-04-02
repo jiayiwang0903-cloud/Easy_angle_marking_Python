@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.mp4
+*.avi
+*.mov
+# results
+results/
+folder_results/
+simple_results/
+
+# Mac OS
+.DS_Store
