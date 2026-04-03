@@ -5,11 +5,9 @@ __pycache__/
 *.mov
 # results
 results/
-folder_results/
-simple_results/
 
 # Mac OS
-.DS_Store
+.DS_Stores
 *.onnx
 *.pt
 .venv/

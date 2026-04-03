@@ -66,7 +66,7 @@ pip install -r requirements.txt
 
 由于 GitHub 存在单个文件大小限制，我们将训练好的 AI 模型作为附加资源处理。请按照以下步骤配置：
 
-1. **下载预训练模型**：请从 [GitHub Releases (点击这里替换为你的真实下载链接)](#) 或云盘下载最新的 `best.onnx` / `best.pt` 权重文件。
+1. **下载预训练模型**：请从 [https://github.com/jiayiwang0903-cloud/Pendulum-Tracker/releases/tag/v1.0](#) 下载最新的 `best.onnx` 权重文件。
 2. **放置模型**：将下载好的模型文件拷贝并放置在项目根目录的 `models/` 文件夹下。
 3. **自定义模型**：如果你是通过 Roboflow 等平台自行训练的数据集，也将导出后的 `onnx` 或 `pt` 模型放到 `models/` 目录下即可。确保它是一个 `Keypoint / Pose` 检测模型。
 
