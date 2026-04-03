@@ -25,13 +25,21 @@ Pendulum Tracker 是一款基于机器视觉的物理摆系统极值测量与分
 
 ## 👀 效果演示 (Demo)
 
-*(建议在这里放置演示动图或检测截图)*
+### 1. 结构化结果图 (Visual Analysis)
 
-| 单张姿态估算 (Single Angle) | 双点极值对比与组合 (Dual Swing Diff) |
-|:---:|:---:|
-| <img src="results/placeholder_1.png" width="300" alt="单图示意" /> | <img src="results/placeholder_2.png" width="300" alt="双图示意" /> |
+| 案例 1 | 案例 2 | 案例 3 |
+| :---: | :---: | :---: |
+| <img src="result/7_result.png" width="280" /> | <img src="result/666_result.png" width="280" /> | <img src="result/877_result.png" width="280" /> |
 
-*(使用时将以上的占位图片替换成真实生成的标注图像即可，可在 `results/` 目录下找到生成图。)*
+### 2. 自动化批处理报表 (Excel Output)
+
+提取出的数据会立刻以批处理的形式写入 Excel。精度高，适合立刻投入学术研究与工程分析：
+
+| No | Video_name | frame_a | frame_b | swing_diff | frequency | angular_velocity | angle_max | angle_min | frame_rate |
+|:---:|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **7** | `C0003.MP4` | 195 | 214 | **3.07°** | 3.15 Hz | 0.34 rad/s | -40.47° | -37.39° | ~120 fps |
+| **666** | `C0246.MP4` | 648 | 777 | **22.97°** | 0.46 Hz | 0.37 rad/s | 34.93° | 11.97° | ~120 fps |
+| **877** | `C0326.MP4` | 212 | 231 | **13.11°** | 3.15 Hz | 1.44 rad/s | 9.73° | 22.83° | ~120 fps |
 
 ---
 
@@ -43,8 +51,8 @@ Pendulum Tracker 是一款基于机器视觉的物理摆系统极值测量与分
 
 ```bash
 # 1. 克隆本项目
-git clone https://github.com/your-username/pendulum-tracker.git
-cd pendulum-tracker
+git clone https://github.com/jiayiwang0903-cloud/Pendulum-Tracker.git
+cd Pendulum-Tracker
 
 # 2. 安装项目依赖
 pip install -r requirements.txt
