@@ -1,81 +1,133 @@
-## 角度识别工具（两张摆动截图）
+# Pendulum Tracker ⏱️🪀
 
-source /Users/jiayi/Desktop/识别角度/.venv/bin/activate
-python angle_detector.py --excel data_input.xlsx --video-dir origin_video --out-dir results
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![Python](https://img.shields.io/badge/python-3.8%2B-blue.svg)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x-green.svg)
+![YOLO](https://img.shields.io/badge/YOLO-v8%2Fv11-orange.svg)
 
+Pendulum Tracker 是一款基于机器视觉的物理摆系统极值测量与分析工具。
+项目不仅支持传统的手动选点标定（Manual 定标），也集成了基于超轻量深度学习（YOLO Pose）的全自动无感测算能力。它专为物理力学分析、工业钟摆测速和学术实验记录而设计，只需提供视频，即可批量、高精度地产出带有标注结果的可视化分析数据及 Excel 报表。
 
-source /Users/jiayi/Desktop/识别角度/.venv/bin/activate
-python simple_angle.py --excel data_input1.xlsx --video-dir origin_video --out-dir simple_results
-本工具用于从两张截图中识别一个“类似钟摆结构”的摆杆与竖直方向的夹角，并输出两帧之间的角度差（摆幅范围）。
+---
 
-python3 simple_angle.py --image-dir /Users/jiayi/Desktop/识别角度/graph
+## 🌟 核心特性 (Key Features)
 
+- **🤖 混合态智能检测引擎**: 提供即插即用的 `Manual` 和 `AI` 双模式。通过 YOLOv11/v8 Pose 模型实现抗干扰极强的端到端双点回归（轴心点与摆锤点），抛弃了脆弱的传统图像边缘/轮廓检测。
+- **📊 自动化批处理流 (Excel IO)**: 输入视频和由外部提供的特定关键帧清单（Excel），程序全自动截取分析、比对单图状态、计算极大/极小振幅差值，将力学结果无缝回写到表格内。
+- **⏱️ 专业物理学测算**: 基于视频的帧率与时间戳自动计算摆锤系统的各项关键数据：
+  - **最大/最小值振幅**及其 **摆幅差 (Swing Diff)**
+  - **垂线夹角及运动周期频率 (Frequency)**
+  - **角速度 (Angular Velocity)**
+- **💻 跨平台硬件加速支持**: 搭载对 macOS Apple Silicon (MPS 引擎) 友好的本地化推理训练通道，且针对 ONNX runtime 格式的模型部署进行了全面适配。
+- **🛡️ 模块级工程架构**: 彻底告别面条式脚本。数学算法 (`utils/math_utils.py`)、IO 管理 (`utils/io_utils.py`)与检测器管线 (`detectors.py`) 高度解耦，易于扩展与二次开发。
 
-### 安装依赖
+---
+
+## 👀 效果演示 (Demo)
+
+*(建议在这里放置演示动图或检测截图)*
+
+| 单张姿态估算 (Single Angle) | 双点极值对比与组合 (Dual Swing Diff) |
+|:---:|:---:|
+| <img src="results/placeholder_1.png" width="300" alt="单图示意" /> | <img src="results/placeholder_2.png" width="300" alt="双图示意" /> |
+
+*(使用时将以上的占位图片替换成真实生成的标注图像即可，可在 `results/` 目录下找到生成图。)*
+
+---
+
+## 🚀 快速开始 (Quick Start)
+
+### 1. 环境准备
+
+推荐使用 Anaconda 或 venv 等虚拟环境进行隔离安装：
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+# 1. 克隆本项目
+git clone https://github.com/your-username/pendulum-tracker.git
+cd pendulum-tracker
+
+# 2. 安装项目依赖
 pip install -r requirements.txt
 ```
 
-### 基本用法
+> **注意针对不同硬件的 AI 加速**: 
+> - 如果你是 macOS 用户 (M1/M2/M3)，训练与推理脚本已预设为启用 `mps` 加速。
+> - Windows / Linux 带 NVIDIA 显卡的用户，请单独安装正确的 `onnxruntime-gpu` 及其对应的 CUDA 工具包。
+
+### 2. 模型下载与配置 (若使用 AI 模式)
+
+由于 GitHub 存在单个文件大小限制，我们将训练好的 AI 模型作为附加资源处理。请按照以下步骤配置：
+
+1. **下载预训练模型**：请从 [GitHub Releases (点击这里替换为你的真实下载链接)](#) 或云盘下载最新的 `best.onnx` / `best.pt` 权重文件。
+2. **放置模型**：将下载好的模型文件拷贝并放置在项目根目录的 `models/` 文件夹下。
+3. **自定义模型**：如果你是通过 Roboflow 等平台自行训练的数据集，也将导出后的 `onnx` 或 `pt` 模型放到 `models/` 目录下即可。确保它是一个 `Keypoint / Pose` 检测模型。
+
+---
+
+## 📖 使用指南 (Usage)
+
+本项目的入口统一由 `main.py` 接管，通过参数传递提供极高的灵活度。
+
+### 常用参数说明
+
+```text
+--mode         : 检测模式（manual 手动鼠标点选，ai 神经网络自动测算，默认：manual）
+--source       : 来源类型（img 单图片，img-pair 两张图片比对极值，excel 视频帧批处理，默认：excel）
+--model-path   : 若使用 ai 模式，请指定你的 yolov8/v11 权重路径 (默认：models/best.pt)
+--excel        : Excel的路径 (默认：data_input.xlsx)
+--video-dir    : 视频存在于哪一个目录
+--out-dir      : 结果输出目录
+```
+
+### 场景 1. AI 全自动 Excel 视频分析 (强烈推荐)
+
+根据 `data_input.xlsx` 中的帧号记录，在 `origin_video/` 内查找视频，推理计算物理极值并在表格中更新。
 
 ```bash
-python angle_detector.py <最大位截图> <最小位截图> \
-  [--pivot-x X --pivot-y Y] \
-  [--debug-dir out_debug] \
-  [--canny-sigma 0.33] \
-  [--roi x,y,w,h] \
-  [--pivot-max-dist-ratio 0.15] \
-  [--min-line-ratio 0.35]
+python main.py \
+    --mode ai \
+    --model-path models/best.onnx \
+    --source excel \
+    --excel data_input.xlsx \
+    --video-dir origin_video \
+    --out-dir results
 ```
 
-- `--pivot-x/--pivot-y`：可选，枢轴（摆杆上端铰接点）像素坐标。提供后能显著提升稳定性。
-- `--debug-dir`：可选，输出调试可视化图片（标出检测到的主线与角度）。
-- `--canny-sigma`：可选，自动 Canny 阈值调节系数，建议范围 0.2~0.5，画面噪声较多时可调大。
-- `--roi`：可选，格式 `x,y,w,h`，仅在 ROI 内做直线检测，强烈建议将 ROI 框在摆杆附近，避免量角器刻度干扰。
-- `--pivot-max-dist-ratio`：可选，候选线段到枢轴的最大允许距离（相对短边比例）。调小可进一步抑制远离枢轴的刻度线，如 0.1。
-- `--min-line-ratio`：可选，最小线段长度占短边比例。刻度较短，适当调大（如 0.4~0.5）能过滤它们。
+### 场景 2. 人工标定单帧测试
 
-### 输出示例
-
-```
-—— 角度识别结果 ——
-最大位截图角度(相对竖直): 18.42
-最小位截图角度(相对竖直): 2.07
-摆幅范围(两者差值): 16.35 度
-```
-
-角度定义：相对竖直方向（向下为参考）的最小夹角，范围约为 0°~90°（极端情况下可能略大，取决于检测线段）。
-
-### 识别失败怎么办
-
-- 提供枢轴坐标（`--pivot-x --pivot-y`）。
-- 提高或降低 `--canny-sigma`（如 0.25、0.4）。
-- 确保截图中摆杆占据一定长度，背景不要过于复杂；必要时可裁剪到上半部分主体区域或设置 `--roi`。
-
-### 已知局限
-## 视频模式
-
-从视频中自动取样每 N 帧进行角度识别，并输出最小角/最大角与摆幅范围，同时保存对应帧及调试图。
+没有模型时，使用 `manual` 模式人工打点（双击画布两次：第一次选轴心，第二次选摆锤）。
 
 ```bash
-python angle_detector.py \
-  --video /path/to/video.mp4 \
-  --sample-every 2 \
-  --start-sec 0 --end-sec 20 \
-  --canny-sigma 0.33 \
-  --hough-threshold-ratio 0.06 --max-line-gap-ratio 0.04 \
-  --save-frames-dir out_debug
+python main.py \
+    --mode manual \
+    --source img \
+    --img ./path_to_test_image.jpg
 ```
 
-- `--sample-every`：每 N 帧检测一次（默认 2）。
-- `--start-sec/--end-sec`：限定处理时间窗口。
-- `--save-frames-dir`：保存 `video_min_frame.jpg/video_min_debug.jpg` 与 `video_max_frame.jpg/video_max_debug.jpg`。
+### 场景 3. AI 双极值合成测试
 
+提供摆动到最高与最低处的两张图，输出一张整合了差异、角速度和摆幅的结果画卷。
 
-- 该方法基于直线检测（Canny + Hough）。若摆杆非直线、存在强反光/遮挡或图像模糊，可能失败。
-- 若画面存在多条与摆杆相似的直线，可能误检；提供枢轴坐标可缓解。
+```bash
+python main.py \
+    --mode ai \
+    --model-path models/best.pt \
+    --source img-pair \
+    --img-max ./left_swing.jpg \
+    --img-min ./right_swing.jpg
+```
+
+---
+
+## 🛠 开发与自训练 (Custom Training)
+
+若你需要自行采集你的物理摆样本并进行训练：
+1. **采样脚本**: 在 `data_input.xlsx` 填写视频提取点，运行 `python extract_samples.py` 即可得到海量标注用原图并导入标注平台。
+2. **打点规范**: 训练需要提供有两个 keypoint 的标注点数据 (Point 0: Pivot/锚点、Point 1: Bob/锤球)。
+3. **训练流程**: 配置并修改 `train_pose.py` 中的 `data.yaml` 地址执行端到端一键训练。
+
+## 📝 证书 (License)
+本项目遵守 [MIT](LICENSE) 开源协议。
+
 
 

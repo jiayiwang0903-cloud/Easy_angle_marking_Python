@@ -10,3 +10,7 @@ simple_results/
 
 # Mac OS
 .DS_Store
+*.onnx
+*.pt
+.venv/
+keypoint-detection-coutt/
